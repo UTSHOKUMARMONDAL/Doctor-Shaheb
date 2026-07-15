@@ -2,78 +2,104 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp"
-    android:background="@color/white">
+    android:background="#F0F2F5"
+    android:fillViewport="true">
 
     <LinearLayout
-        android:orientation="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Back Button with subtle styling -->
         <ImageButton
-
-            android:layout_marginBottom="20dp"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:background="@drawable/back_24"
             android:id="@+id/back"
-            />
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginBottom="20dp"
+            android:src="@drawable/back_24"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:scaleType="fitCenter" />
 
-        <EditText
-            android:id="@+id/doctorName"
-            android:hint="Doctor Name"
+        <!-- Main Card Container -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textPersonName"
-            android:padding="10dp"
-            android:background="@drawable/rounded_corner"/>
+            android:orientation="vertical"
+            android:background="@drawable/log5"
+            android:padding="20dp"
+            android:elevation="4dp"> <!-- Adds a floating effect -->
 
-        <Spinner
-            android:id="@+id/spinnerSpecialization"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:background="@drawable/rounded_corner"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Doctor's Profile"
+                android:textColor="#446D39"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="20dp" />
 
-        <EditText
-            android:id="@+id/doctorAddress"
-            android:hint="Address"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:background="@drawable/rounded_corner"/>
+            <EditText
+                android:id="@+id/doctorName"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="15dp"
+                android:hint="Full Name"
+                android:paddingHorizontal="15dp"
+                android:background="@drawable/rounded_corner" />
 
-        <EditText
-            android:id="@+id/doctorDegree"
-            android:hint="Degree"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:background="@drawable/rounded_corner"/>
+            <Spinner
+                android:id="@+id/spinnerSpecialization"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="15dp"
+                android:background="@drawable/rounded_corner" />
 
-        <EditText
-            android:id="@+id/maxAppointments"
-            android:hint="Max Appointments per Day"
-            android:inputType="number"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:background="@drawable/rounded_corner"/>
+            <EditText
+                android:id="@+id/doctorAddress"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="15dp"
+                android:hint="Clinic Address"
+                android:paddingHorizontal="15dp"
+                android:background="@drawable/rounded_corner" />
 
-        <EditText
-            android:id="@+id/availableTime"
-            android:hint="Available Time (e.g., 10:00 AM - 4:00 PM)"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:background="@drawable/rounded_corner"/>
+            <EditText
+                android:id="@+id/doctorDegree"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="15dp"
+                android:hint="Degrees (e.g., MBBS, MD)"
+                android:paddingHorizontal="15dp"
+                android:background="@drawable/rounded_corner" />
 
-        <Button
-            android:id="@+id/btnAddDoctor"
-            android:text="Add Doctor"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="#446D39"/>
+            <EditText
+                android:id="@+id/maxAppointments"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="15dp"
+                android:hint="Max Appointments / Day"
+                android:inputType="number"
+                android:paddingHorizontal="15dp"
+                android:background="@drawable/rounded_corner" />
 
+            <EditText
+                android:id="@+id/availableTime"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="25dp"
+                android:hint="Time Slot (e.g., 10 AM - 4 PM)"
+                android:paddingHorizontal="15dp"
+                android:background="@drawable/rounded_corner" />
+
+            <Button
+                android:id="@+id/btnAddDoctor"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:text="SAVE PROFILE"
+                android:textColor="@android:color/white"
+                android:textStyle="bold"
+                android:background="#446D39" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

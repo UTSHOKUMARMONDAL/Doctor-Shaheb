@@ -89,6 +89,9 @@ dependencies {
     implementation ("androidx.cardview:cardview:1.0.0")
 
 
+    implementation ("androidx.browser:browser:1.8.0")
+
+
 
 
 // UI
@@ -103,14 +106,13 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:realtime-kt:2.4.1")
     implementation("com.google.ai.client.generativeai:common:0.7.0")
 
+    implementation("com.google.firebase:firebase-appcheck-playintegrity:18.0.0")
+    implementation("com.google.firebase:firebase-appcheck-debug:18.0.0")
 
-
-
-    dependencies {
-        implementation("io.github.jan-tennert.supabase:gotrue-kt:2.4.3")
-        implementation("io.github.jan-tennert.supabase:storage-kt:2.4.3")
-        implementation("io.github.jan-tennert.supabase:postgrest-kt:2.4.3")
-    }
+    
+    implementation("io.github.jan-tennert.supabase:gotrue-kt:2.4.3")
+    implementation("io.github.jan-tennert.supabase:storage-kt:2.4.3")
+    implementation("io.github.jan-tennert.supabase:postgrest-kt:2.4.3")
 
 
 

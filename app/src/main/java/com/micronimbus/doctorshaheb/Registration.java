@@ -15,11 +15,7 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.annotation.NonNull;
 
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
-import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.FirebaseDatabase;
 import com.hbb20.CountryCodePicker;
@@ -44,7 +40,7 @@ public class Registration extends AppCompatActivity {
         setContentView(R.layout.activity_registration);
 
         auth = FirebaseAuth.getInstance();
-        database = FirebaseDatabase.getInstance();
+        database = FirebaseDatabase.getInstance("https://doctor-shaheb-3fb1a-default-rtdb.firebaseio.com");
 
         progressBar = findViewById(R.id.progress_signup);
         progressBar.setVisibility(View.GONE);
@@ -56,12 +52,23 @@ public class Registration extends AppCompatActivity {
         dob = findViewById(R.id.dob);
         phone = findViewById(R.id.phone);
         country = findViewById(R.id.country);
+
         ccp = findViewById(R.id.country_code_picker);
         ccp.registerCarrierNumberEditText(phone);
 
         bloodSpinner = findViewById(R.id.bloodSpinner);
-        String[] bloodGroups = {"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, bloodGroups);
+
+        String[] bloodGroups = {
+                "A+", "A-", "B+", "B-",
+                "AB+", "AB-", "O+", "O-"
+        };
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                bloodGroups
+        );
+
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         bloodSpinner.setAdapter(adapter);
 
@@ -70,10 +77,9 @@ public class Registration extends AppCompatActivity {
 
         signUp.setOnClickListener(v -> {
             if (!ccp.isValidFullNumber()) {
-                Toast.makeText(Registration.this, "Invalid phone number!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Invalid phone number!", Toast.LENGTH_SHORT).show();
                 return;
             }
-
             createUser();
         });
     }
@@ -81,33 +87,67 @@ public class Registration extends AppCompatActivity {
     private void createUser() {
         String userName = name.getText().toString().trim();
         String userEmail = email.getText().toString().trim();
-        String userPassword = password.getText().toString().trim();
+        String originalPassword = password.getText().toString().trim();
         String userDob = dob.getText().toString().trim();
         String userPhone = ccp.getFullNumberWithPlus();
         String userCountry = country.getText().toString().trim();
-        String userBloodGroup = bloodSpinner.getSelectedItem().toString(); // Get selected blood group
+        String userBloodGroup = bloodSpinner.getSelectedItem().toString();
 
-        // Validation
-        if (TextUtils.isEmpty(userName)) { Toast.makeText(this,"Name is empty",Toast.LENGTH_SHORT).show(); return; }
-        if (TextUtils.isEmpty(userEmail)) { Toast.makeText(this,"Email is empty",Toast.LENGTH_SHORT).show(); return; }
-        if (TextUtils.isEmpty(userPassword)) { Toast.makeText(this,"Password is empty",Toast.LENGTH_SHORT).show(); return; }
-        if (TextUtils.isEmpty(userDob)) { Toast.makeText(this,"Date of birth is empty",Toast.LENGTH_SHORT).show(); return; }
-        if (TextUtils.isEmpty(userPhone)) { Toast.makeText(this,"Phone number is empty",Toast.LENGTH_SHORT).show(); return; }
-        if (TextUtils.isEmpty(userCountry)) { Toast.makeText(this,"Country is empty",Toast.LENGTH_SHORT).show(); return; }
-        if (userPassword.length() < 8) { Toast.makeText(this,"Password length must be >= 8",Toast.LENGTH_SHORT).show(); return; }
+        if (TextUtils.isEmpty(userName) || TextUtils.isEmpty(userEmail) ||
+                TextUtils.isEmpty(originalPassword) || TextUtils.isEmpty(userDob) ||
+                TextUtils.isEmpty(userCountry) || TextUtils.isEmpty(userPhone)) {
+            Toast.makeText(this, "All fields are required", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (originalPassword.length() < 8) {
+            Toast.makeText(this, "Password length must be >= 8", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Apply Cipher Shift Encryption
+        String encryptedPassword = PasswordCipher.encrypt(originalPassword);
 
         progressBar.setVisibility(View.VISIBLE);
+        signUp.setEnabled(false);
 
-        auth.createUserWithEmailAndPassword(userEmail, userPassword)
+        auth.createUserWithEmailAndPassword(userEmail, originalPassword)
                 .addOnCompleteListener(task -> {
                     progressBar.setVisibility(View.GONE);
-                    if (task.isSuccessful()) {
+                    signUp.setEnabled(true);
+
+                    if (task.isSuccessful() && task.getResult().getUser() != null) {
                         String id = task.getResult().getUser().getUid();
-                        UserData userObj = new UserData(userName, userEmail, userPassword, userDob, userCountry, userPhone, userBloodGroup);
-                        database.getReference().child("Users").child(id).setValue(userObj);
-                        Toast.makeText(Registration.this,"Registration Successful",Toast.LENGTH_SHORT).show();
+
+                        UserData userObj = new UserData(
+                                userName,
+                                userEmail.toLowerCase(),
+                                encryptedPassword,
+                                userDob,
+                                userCountry,
+                                userPhone,
+                                userBloodGroup
+                        );
+
+                        database.getReference()
+                                .child("Users")
+                                .child(id)
+                                .setValue(userObj)
+                                .addOnCompleteListener(dbTask -> {
+                                    if (dbTask.isSuccessful()) {
+                                        Toast.makeText(Registration.this, "Registration Successful", Toast.LENGTH_SHORT).show();
+                                        Intent intent = new Intent(Registration.this, Login.class);
+                                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                                        startActivity(intent);
+                                        finish();
+                                    } else {
+                                        Toast.makeText(Registration.this, "Database entry write failed.", Toast.LENGTH_SHORT).show();
+                                    }
+                                });
                     } else {
-                        Toast.makeText(Registration.this,"Registration failed: " + task.getException(),Toast.LENGTH_SHORT).show();
+                        Toast.makeText(Registration.this, "Auth Failed: " +
+                                        (task.getException() != null ? task.getException().getMessage() : "Error"),
+                                Toast.LENGTH_SHORT).show();
                     }
                 });
     }

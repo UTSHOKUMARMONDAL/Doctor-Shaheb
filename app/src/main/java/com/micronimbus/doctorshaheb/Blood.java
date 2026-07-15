@@ -92,19 +92,27 @@ public class Blood extends AppCompatActivity {
             Toast.makeText(this, "Please select Yes or No", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        // Logic for "No" - Remove from Database
         if (selectedId == radioNo.getId()) {
-            Toast.makeText(this, "You chose not to donate", Toast.LENGTH_SHORT).show();
+            bloodRef.child(currentUser.getUid()).removeValue()
+                    .addOnSuccessListener(aVoid ->
+                            Toast.makeText(this, "You have been removed from the donor list.", Toast.LENGTH_SHORT).show()
+                    )
+                    .addOnFailureListener(e ->
+                            Toast.makeText(this, "Failed to update: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                    );
             return;
         }
 
-        // Check if user already uploaded the blood data
+        // Logic for "Yes" - Add/Check Database
         bloodRef.child(currentUser.getUid()).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (snapshot.exists()) {
-                    Toast.makeText(Blood.this, "Your donation data already submitted", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(Blood.this, "You are already registered as a donor.", Toast.LENGTH_SHORT).show();
                 } else {
-                    // Getting user info from Users node
+                    // Fetch User details to register
                     usersRef.addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
                         public void onDataChange(@NonNull DataSnapshot userSnapshot) {
@@ -112,26 +120,24 @@ public class Blood extends AppCompatActivity {
                             String phone = userSnapshot.child("phone").getValue(String.class);
                             String bloodGroup = userSnapshot.child("bloodGroup").getValue(String.class);
 
-                            if (name == null) name = "Unknown";
-                            if (phone == null) phone = "Unknown";
-                            if (bloodGroup == null) bloodGroup = "Unknown";
-
-                            BloodUser bloodUser = new BloodUser(name, phone, bloodGroup);
+                            BloodUser bloodUser = new BloodUser(
+                                    name != null ? name : "Unknown",
+                                    phone != null ? phone : "Unknown",
+                                    bloodGroup != null ? bloodGroup : "Unknown"
+                            );
 
                             bloodRef.child(currentUser.getUid()).setValue(bloodUser)
-
-
                                     .addOnSuccessListener(aVoid ->
-                                            Toast.makeText(Blood.this, "Donation data submitted!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(Blood.this, "Registered as a donor!", Toast.LENGTH_SHORT).show()
                                     )
                                     .addOnFailureListener(e ->
-                                            Toast.makeText(Blood.this, "Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(Blood.this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show()
                                     );
                         }
 
                         @Override
                         public void onCancelled(@NonNull DatabaseError error) {
-                            Toast.makeText(Blood.this, "Error fetching user data", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(Blood.this, "Error fetching profile.", Toast.LENGTH_SHORT).show();
                         }
                     });
                 }
@@ -139,7 +145,7 @@ public class Blood extends AppCompatActivity {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(Blood.this, "Error checking existing data", Toast.LENGTH_SHORT).show();
+                Toast.makeText(Blood.this, "Error checking status.", Toast.LENGTH_SHORT).show();
             }
         });
     }

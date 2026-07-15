@@ -8,7 +8,6 @@
     android:background="@color/white"
     tools:context=".Login">
 
-
     <ImageView
         android:id="@+id/log3"
         android:layout_width="94dp"
@@ -45,7 +44,6 @@
         app:layout_constraintVertical_bias="0.024"
         app:srcCompat="@drawable/log4" />
 
-
     <EditText
         android:id="@+id/email_login"
         android:layout_width="300dp"
@@ -55,13 +53,11 @@
         android:drawableLeft="@drawable/baseline_alternate_email_24"
         android:drawablePadding="10dp"
         android:elevation="3dp"
-
         android:padding="5dp"
         android:hint="Email"
         android:textColor="@color/black"
         android:textColorHint="@color/black"
         android:inputType="textEmailAddress"
-
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/log2"
@@ -75,7 +71,6 @@
         android:layout_marginTop="16dp"
         android:background="@drawable/edittextbackgroung"
         android:drawableLeft="@drawable/baseline_key_24"
-
         android:drawablePadding="10dp"
         android:elevation="3dp"
         android:padding="5dp"
@@ -89,16 +84,30 @@
         app:layout_constraintWidth_percent=".8"
         tools:ignore="MissingConstraints" />
 
+    <TextView
+        android:id="@+id/forgot_password"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Forgot Password?"
+        android:textColor="#0765FB"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:clickable="true"
+        android:focusable="true"
+        app:layout_constraintEnd_toEndOf="@+id/password_login"
+        app:layout_constraintTop_toBottomOf="@+id/password_login" />
+
     <Button
         android:id="@+id/button_login"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="24dp"
         android:text="Log in"
         android:textColorLink="#000000"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/password_login"
+        app:layout_constraintTop_toBottomOf="@+id/forgot_password"
         tools:ignore="MissingConstraints" />
 
     <TextView
@@ -137,13 +146,11 @@
         android:layout_height="30dp"
         android:indeterminate="true"
         android:indeterminateTint="#F60000"
-
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/textView2_login"
         app:layout_constraintVertical_bias="0.153"/>
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>
