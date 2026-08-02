@@ -1,13 +1,18 @@
 package com.micronimbus.doctorshaheb;
 
+import android.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.firebase.database.FirebaseDatabase;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -38,10 +43,17 @@ public class AdminOrderAdapter extends RecyclerView.Adapter<AdminOrderAdapter.Vi
         holder.orderTime.setText("Time: " + order.orderTime);
         holder.totalPrice.setText("Total: ৳ " + order.totalPrice);
 
-        // Remove any old item views
+        // Status text
+        if ("Cancelled".equals(order.status)) {
+            holder.status.setText("Status: Cancelled");
+            holder.status.setTextColor(0xFFD32F2F); // red
+        } else {
+            holder.status.setText("Status: Active");
+            holder.status.setTextColor(0xFF2E7D32); // green
+        }
+
         holder.itemsContainer.removeAllViews();
 
-        // Add items dynamically
         if (order.items != null) {
             for (Map<String, Object> item : order.items) {
                 String name = item.get("name") != null ? item.get("name").toString() : "";
@@ -53,6 +65,28 @@ public class AdminOrderAdapter extends RecyclerView.Adapter<AdminOrderAdapter.Vi
                 holder.itemsContainer.addView(tv);
             }
         }
+
+        // Delete button click
+        holder.btnDelete.setOnClickListener(v -> {
+            new AlertDialog.Builder(v.getContext())
+                    .setTitle("Delete Order")
+                    .setMessage("Are you sure you want to delete this order?")
+                    .setPositiveButton("Delete", (dialog, which) -> {
+                        FirebaseDatabase.getInstance()
+                                .getReference("Order")
+                                .child(order.userId)
+                                .child(order.orderId)
+                                .removeValue()
+                                .addOnSuccessListener(unused ->
+                                        Toast.makeText(v.getContext(), "Order deleted", Toast.LENGTH_SHORT).show())
+                                .addOnFailureListener(e ->
+                                        Toast.makeText(v.getContext(), "Failed to delete: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                        // No need to manually remove from orderList — the ValueEventListener
+                        // in AdminOrderActivity will auto-refresh the list.
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        });
     }
 
     @Override
@@ -62,8 +96,9 @@ public class AdminOrderAdapter extends RecyclerView.Adapter<AdminOrderAdapter.Vi
 
     static class ViewHolder extends RecyclerView.ViewHolder {
 
-        TextView userName, address, orderTime, totalPrice;
+        TextView userName, address, orderTime, totalPrice, status;
         LinearLayout itemsContainer;
+        Button btnDelete;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -72,7 +107,9 @@ public class AdminOrderAdapter extends RecyclerView.Adapter<AdminOrderAdapter.Vi
             address = itemView.findViewById(R.id.tvAddress);
             orderTime = itemView.findViewById(R.id.tvOrderTime);
             totalPrice = itemView.findViewById(R.id.tvTotalPrice);
+            status = itemView.findViewById(R.id.tvStatus);
             itemsContainer = itemView.findViewById(R.id.itemsContainer);
+            btnDelete = itemView.findViewById(R.id.btnDeleteOrder);
         }
     }
 }

@@ -11,8 +11,8 @@ public class OrderModel {
     public String address;
     public String orderTime;
     public int totalPrice;
+    public String status; // "Active" or "Cancelled"
 
-    // ADD THIS LINE
     public ArrayList<Map<String, Object>> items = new ArrayList<>();
 
     public OrderModel() {
@@ -20,13 +20,14 @@ public class OrderModel {
     }
 
     public OrderModel(String orderId, String userId, String userName,
-                      String address, String orderTime, int totalPrice) {
+                      String address, String orderTime, int totalPrice, String status) {
         this.orderId = orderId;
         this.userId = userId;
         this.userName = userName;
         this.address = address;
         this.orderTime = orderTime;
         this.totalPrice = totalPrice;
+        this.status = status;
         this.items = new ArrayList<>();
     }
 }

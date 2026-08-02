@@ -43,6 +43,9 @@ public class BuyMedicineActivity extends AppCompatActivity {
         btnCart = findViewById(R.id.btnCart);
         recentRecycler = findViewById(R.id.recentRecycler);
         cartCountText = findViewById(R.id.cartCount);
+        Button btnMyOrders = findViewById(R.id.btnMyOrders);
+        btnMyOrders.setOnClickListener(v ->
+                startActivity(new Intent(BuyMedicineActivity.this, MyOrdersActivity.class)));
 
         recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
         recentRecycler.setLayoutManager(new GridLayoutManager(this, 1));

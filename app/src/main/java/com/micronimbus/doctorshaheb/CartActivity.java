@@ -140,6 +140,8 @@ public class CartActivity extends AppCompatActivity {
                 orderMap.put("orderTime", currentTime);
                 orderMap.put("address", address); // add address
 
+                orderMap.put("status", "Active"); // NEW
+
                 Map<String, Object> itemsMap = new HashMap<>();
                 for (int i = 0; i < cartItems.size(); i++) {
                     MedicineModel m = cartItems.get(i);

@@ -57,7 +57,11 @@ public class AdminOrderActivity extends AppCompatActivity {
                         String userName = orderSnap.child("userName").getValue(String.class);
                         String address = orderSnap.child("address").getValue(String.class);
                         String orderTime = orderSnap.child("orderTime").getValue(String.class);
+//                        Integer totalPrice = orderSnap.child("totalPrice").getValue(Integer.class);
+
+
                         Integer totalPrice = orderSnap.child("totalPrice").getValue(Integer.class);
+                        String status = orderSnap.child("status").getValue(String.class);
 
                         OrderModel order = new OrderModel(
                                 orderId,
@@ -65,8 +69,10 @@ public class AdminOrderActivity extends AppCompatActivity {
                                 userName,
                                 address,
                                 orderTime,
-                                totalPrice != null ? totalPrice : 0
+                                totalPrice != null ? totalPrice : 0,
+                                status != null ? status : "Active"
                         );
+
 
                         // Fetch items safely
                         order.items = new ArrayList<>();
