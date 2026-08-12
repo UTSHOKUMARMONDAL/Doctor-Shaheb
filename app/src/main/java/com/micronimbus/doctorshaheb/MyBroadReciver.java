@@ -1,45 +1,34 @@
 package com.micronimbus.doctorshaheb;
 
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.media.AudioAttributes;
-import android.net.Uri;
 import android.os.Build;
-import androidx.core.app.NotificationCompat;
 
 public class MyBroadReciver extends BroadcastReceiver {
     @Override
-   
     public void onReceive(Context context, Intent intent) {
-        String channelId = "MEDICINE_ALARM_SOUND"; // Change this if it doesn't work
-        Uri soundUri = Uri.parse("android.resource://" + context.getPackageName() + "/" + R.raw.alarm_sound);
+        String medicineName = intent.getStringExtra("medicineName");
+        int alarmId = intent.getIntExtra("alarmId", -1);
+        int hour = intent.getIntExtra("hour", -1);
+        int minute = intent.getIntExtra("minute", -1);
 
-        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        // Hand off to the foreground service — it plays the alarm sound and posts
+        // the notification. Doing it here directly is unreliable because the
+        // receiver only gets a few seconds of guaranteed runtime.
+        Intent serviceIntent = new Intent(context, AlarmService.class);
+        serviceIntent.putExtra("medicineName", medicineName);
+        serviceIntent.putExtra("alarmId", alarmId);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(channelId, "Medicine Alerts", NotificationManager.IMPORTANCE_HIGH);
-
-            // Associate the sound with the channel
-            AudioAttributes audioAttributes = new AudioAttributes.Builder()
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .build();
-            channel.setSound(soundUri, audioAttributes);
-
-            manager.createNotificationChannel(channel);
+            context.startForegroundService(serviceIntent);
+        } else {
+            context.startService(serviceIntent);
         }
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("Medicine Time!")
-                .setSound(soundUri) // Sets sound for older Android versions
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_ALARM)
-                .setAutoCancel(true);
-
-        manager.notify(1, builder.build());
+        // Reschedule for the same time tomorrow so it repeats daily.
+        if (alarmId != -1 && hour != -1 && minute != -1) {
+            AlarmUtils.setAlarm(context, alarmId, medicineName, hour, minute);
+        }
     }
 }

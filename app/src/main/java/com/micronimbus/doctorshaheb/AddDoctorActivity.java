@@ -34,7 +34,7 @@ public class AddDoctorActivity extends AppCompatActivity {
         ImageButton backBtn = findViewById(R.id.back);
 
         backBtn.setOnClickListener(v -> {
-            Intent intent = new Intent(this, MainActivity.class);
+            Intent intent = new Intent(this, AdminDashboardActivity.class);
             startActivity(intent);
             finish(); // optional (removes current activity from stack)
         });

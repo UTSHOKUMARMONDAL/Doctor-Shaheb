@@ -1,20 +1,25 @@
 package com.micronimbus.doctorshaheb;
 
-import android.app.AlarmManager;
+import android.Manifest;
 import android.app.TimePickerDialog;
-import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
-import android.provider.Settings;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+
 import java.util.Calendar;
 import java.util.List;
 
@@ -25,28 +30,43 @@ public class MedicineTime extends AppCompatActivity {
     private EditText etMedicineName;
     private Button btnPickTime, btnAddAlarm;
     private TextView tvSelectedTime;
-    private ImageButton backBtn; // Fixed: Declared missing variable
 
     private int selectedHour = -1;
     private int selectedMinute = -1;
+
+    private ActivityResultLauncher<String> notificationPermissionLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_medicine_time);
 
-        backBtn = findViewById(R.id.back);
+        // If this screen was opened by tapping the alarm notification, stop the
+        // ringing service now that the user has acknowledged it.
+        stopService(new Intent(this, AlarmService.class));
+
+        ImageButton backBtn = findViewById(R.id.back);
         backBtn.setOnClickListener(v -> {
-            startActivity(new Intent(this, MainActivity.class));
+            Intent intent = new Intent(this, MainActivity.class);
+            startActivity(intent);
             finish();
         });
 
         dbHelper = new AlarmDatabaseHelper(this);
+
         etMedicineName = findViewById(R.id.etMedicineName);
         btnPickTime = findViewById(R.id.btnPickTime);
         btnAddAlarm = findViewById(R.id.btnAddAlarm);
         tvSelectedTime = findViewById(R.id.tvSelectedTime);
         alarmContainer = findViewById(R.id.alarmContainer);
+
+        notificationPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                granted -> {
+                    if (!granted) {
+                        Toast.makeText(this, "Notifications are off — you won't see medicine alerts", Toast.LENGTH_LONG).show();
+                    }
+                });
 
         btnPickTime.setOnClickListener(v -> showTimePickerDialog());
 
@@ -56,7 +76,7 @@ public class MedicineTime extends AppCompatActivity {
                 Toast.makeText(this, "Enter medicine name", Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (selectedHour == -1) {
+            if (selectedHour == -1 || selectedMinute == -1) {
                 Toast.makeText(this, "Pick a time first", Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -65,28 +85,22 @@ public class MedicineTime extends AppCompatActivity {
             AlarmUtils.setAlarm(this, (int) id, medicineName, selectedHour, selectedMinute);
 
             Toast.makeText(this, "Alarm Added", Toast.LENGTH_SHORT).show();
+
             etMedicineName.setText("");
             tvSelectedTime.setText("No time selected");
             selectedHour = -1;
+            selectedMinute = -1;
+
             loadAlarms();
         });
 
-        // Permissions
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-            if (!am.canScheduleExactAlarms()) startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 101);
-            }
-        }
-
         loadAlarms();
+        requestNotificationPermission();
+        requestExactAlarmPermissionIfNeeded();
         requestIgnoreBatteryOptimizations();
     }
 
-    private void showTimePickerDialog() { // Fixed: This method is now properly closed
+    private void showTimePickerDialog() {
         Calendar calendar = Calendar.getInstance();
         int hour = calendar.get(Calendar.HOUR_OF_DAY);
         int minute = calendar.get(Calendar.MINUTE);
@@ -106,9 +120,9 @@ public class MedicineTime extends AppCompatActivity {
         for (MedicineAlarm alarm : alarms) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
+
             TextView text = new TextView(this);
             text.setText(alarm.medicineName + " at " + String.format("%02d:%02d", alarm.hour, alarm.minute));
-            text.setTextColor(android.graphics.Color.BLACK);
             text.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
             Button edit = new Button(this);
@@ -120,28 +134,58 @@ public class MedicineTime extends AppCompatActivity {
             delete.setOnClickListener(v -> {
                 AlarmUtils.cancelAlarm(this, alarm.id);
                 dbHelper.deleteAlarm(alarm.id);
+                Toast.makeText(this, "Alarm Deleted", Toast.LENGTH_SHORT).show();
                 loadAlarms();
             });
 
-            row.addView(text); row.addView(edit); row.addView(delete);
+            row.addView(text);
+            row.addView(edit);
+            row.addView(delete);
+
             alarmContainer.addView(row);
         }
     }
 
     private void openEditDialog(MedicineAlarm alarm) {
-        new TimePickerDialog(this, (view, hour, minute) -> {
-            alarm.hour = hour; alarm.minute = minute;
-            dbHelper.updateAlarm(alarm);
-            AlarmUtils.setAlarm(this, alarm.id, alarm.medicineName, hour, minute);
-            loadAlarms();
-        }, alarm.hour, alarm.minute, true).show();
+        TimePickerDialog timePickerDialog = new TimePickerDialog(this,
+                (view, hourOfDay, minute) -> {
+                    alarm.hour = hourOfDay;
+                    alarm.minute = minute;
+                    dbHelper.updateAlarm(alarm);
+                    AlarmUtils.setAlarm(this, alarm.id, alarm.medicineName, hourOfDay, minute);
+                    Toast.makeText(this, "Alarm Updated", Toast.LENGTH_SHORT).show();
+                    loadAlarms();
+                }, alarm.hour, alarm.minute, true);
+        timePickerDialog.show();
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        }
+    }
+
+    private void requestExactAlarmPermissionIfNeeded() {
+        if (!AlarmUtils.canScheduleExact(this)) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Allow exact alarms")
+                    .setMessage("To ring at the exact time you pick, DoctorShaheb needs the \"Alarms & reminders\" permission. Without it, reminders may be delayed by the system.")
+                    .setPositiveButton("Open Settings", (d, w) -> AlarmUtils.requestExactAlarmPermission(this))
+                    .setNegativeButton("Later", null)
+                    .show();
+        }
     }
 
     private void requestIgnoreBatteryOptimizations() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-            if (!pm.isIgnoringBatteryOptimizations(getPackageName())) {
-                startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            String packageName = getPackageName();
+            if (pm != null && !pm.isIgnoringBatteryOptimizations(packageName)) {
+                Intent intent = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                startActivity(intent);
             }
         }
     }

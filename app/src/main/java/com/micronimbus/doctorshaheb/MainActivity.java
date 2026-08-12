@@ -163,21 +163,21 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 startActivity(buyMedicineIntent);
                 break;
 
-            case R.id.nav_add_doctor:
-                Toast.makeText(this, "Add Medicine selected", Toast.LENGTH_SHORT).show();
-                Intent intentaddmed = new Intent(this, AddDoctorActivity.class);
-                startActivity(intentaddmed);
-                break;
+//            case R.id.nav_add_doctor:
+//                Toast.makeText(this, "Add Medicine selected", Toast.LENGTH_SHORT).show();
+//                Intent intentaddmed = new Intent(this, AddDoctorActivity.class);
+//                startActivity(intentaddmed);
+//                break;
             case R.id.nav_blood:
                 Toast.makeText(this, "Angel blood selected", Toast.LENGTH_SHORT).show();
                 Intent blood = new Intent(this, Blood.class);
                 startActivity(blood);
                 break;
-            case R.id.nav_see_order:
-                Toast.makeText(this, "AdminOrderActivity selected", Toast.LENGTH_SHORT).show();
-                Intent test = new Intent(this, AdminOrderActivity.class);
-                startActivity(test);
-                break;
+//            case R.id.nav_see_order:
+//                Toast.makeText(this, "AdminOrderActivity selected", Toast.LENGTH_SHORT).show();
+//                Intent test = new Intent(this, AdminOrderActivity.class);
+//                startActivity(test);
+//                break;
             case R.id.nav_my_appointment:
 
                 Intent myappointment = new Intent(this, MyAppointmentsActivity.class);
